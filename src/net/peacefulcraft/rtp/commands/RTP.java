@@ -101,7 +101,7 @@ public class RTP implements CommandExecutor{
 				x = (int) Math.round(Math.random() * limit.getMaxRadius());
 				z = (int) Math.round(limit.getMinRadius() + (Math.random() * (limit.getMaxRadius() - limit.getMinRadius())));
 			} else {
-				x = (int) Math.round(limit.getMinRadius() + (Math.random() * (limit.getMaxRadius() - limit.getMaxRadius())));
+				x = (int) Math.round(limit.getMinRadius() + (Math.random() * (limit.getMaxRadius() - limit.getMinRadius())));
 				z = (int) Math.round(Math.random() * limit.getMaxRadius());
 			}
 			
