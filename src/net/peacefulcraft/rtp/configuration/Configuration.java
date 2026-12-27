@@ -79,19 +79,40 @@ public class Configuration {
   }
 
   private static void loadComplexValues() {
-    for(String range : c.getConfigurationSection("rtp.ranges").getKeys(false)) {
+    rtpRanges.clear();
+
+    // RTP ranges are only used by the RTP module. If it is disabled, leave the
+    // section alone so a missing or malformed ranges block cannot stop startup.
+    if (!getRtpEnabled()) {
+      return;
+    }
+
+    ConfigurationSection ranges = c.getConfigurationSection("rtp.ranges");
+    if (ranges == null) {
+      logNotice("No RTP ranges configured");
+      return;
+    }
+
+    for(String range : ranges.getKeys(false)) {
       ConfigurationSection cfgs = c.getConfigurationSection("rtp.ranges." + range);
-      if(!cfgs.contains("min")) { continue; }
+      if(cfgs == null || !cfgs.contains("min")) { continue; }
       if(!cfgs.contains("max")) { continue; }
 
       int min = cfgs.getInt("min");
       int max = cfgs.getInt("max");
 
       rtpRanges.put(range, new RTPRadiusLimit(min, max));
-      PCNEssentials.getPluginInstance().logNotice("Registered RTP Range " + range + " [" + min + ", " + max + "]");
+      logNotice("Registered RTP Range " + range + " [" + min + ", " + max + "]");
     }
-    PCNEssentials.getPluginInstance().logNotice(rtpRanges.size() + " RTP ranges loaded");
+    logNotice(rtpRanges.size() + " RTP ranges loaded");
 
+  }
+
+  private static void logNotice(String message) {
+    PCNEssentials plugin = PCNEssentials.getPluginInstance();
+    if (plugin != null) {
+      plugin.logNotice(message);
+    }
   }
 
   private static HashMap<String, RTPRadiusLimit> rtpRanges = new HashMap<String,RTPRadiusLimit>();
